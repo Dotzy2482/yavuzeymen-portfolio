@@ -73,8 +73,8 @@ scroll rail does the same with motion values.
 Content must never be left invisible because an animation did not run.
 Three things are content, not decoration, and keep running under it: the reel
 videos (and the fan's playlist, minus its travel), the lap replay (with
-Pause on offer), and the desktop helmet reveal, which only follows the
-visitor's own pointer. Windows' "Animation effects" switch sets the preference
+Pause on offer), and the hero's helmet reveal, which only follows the
+visitor's own cursor or finger. Windows' "Animation effects" switch sets the preference
 on many machines whose owners never chose it, and with these frozen the site
 read as broken (November 2026). Scroll-driven and decorative motion stays off.
 
@@ -180,7 +180,7 @@ a Turkish title is a `MixedText` run (`src/types`), so "iRacing'in" renders
 ## Multi-session work
 
 Workstreams are planned out in [docs/plans/](docs/plans/), numbered in the
-order they must land. All eight (`01`–`08`) have landed; their files stay for
+order they must land. All nine (`01`–`09`) have landed; their files stay for
 the **Reasoning** they record, which the code does not — read the relevant one
 before changing the part of the site it built. **Starting a new one:** give it
 the next number and the same shape (Reasoning, Steps, Done when, Progress).

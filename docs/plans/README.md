@@ -16,18 +16,19 @@ the last one stopped.
 
 ## Order
 
-| #                                      | Workstream                 | Depends on | Touches                                        |
-| -------------------------------------- | -------------------------- | ---------- | ---------------------------------------------- |
-| [01](01-awaken-the-last-third.md)      | Awaken the last third      | —          | **Landed.** Kept for the reasoning it records. |
-| [02](02-social-card-and-scroll-spy.md) | Social card and scroll-spy | —          | **Landed.** Kept for the reasoning it records. |
-| [03](03-weight-and-wiring.md)          | Weight and wiring          | —          | **Landed.** Kept for the reasoning it records. |
-| [04](04-real-circuit-geometry.md)      | Real circuit geometry      | `03`       | **Landed.** Kept for the reasoning it records. |
-| [05](05-critique-fixes.md)             | Critique fixes             | —          | **Landed.** Kept for the reasoning it records. |
-| [06](06-real-material.md)              | Yavuz's real material      | —          | **Landed.** A record written after the fact.   |
-| [07](07-performance.md)                | Performance                | —          | **Landed.** Kept for the reasoning it records. |
-| [08](08-go-live.md)                    | Go live                    | —          | **Landed.** Records the hosting setup.         |
+| #                                      | Workstream                 | Depends on | Touches                                            |
+| -------------------------------------- | -------------------------- | ---------- | -------------------------------------------------- |
+| [01](01-awaken-the-last-third.md)      | Awaken the last third      | —          | **Landed.** Kept for the reasoning it records.     |
+| [02](02-social-card-and-scroll-spy.md) | Social card and scroll-spy | —          | **Landed.** Kept for the reasoning it records.     |
+| [03](03-weight-and-wiring.md)          | Weight and wiring          | —          | **Landed.** Kept for the reasoning it records.     |
+| [04](04-real-circuit-geometry.md)      | Real circuit geometry      | `03`       | **Landed.** Kept for the reasoning it records.     |
+| [05](05-critique-fixes.md)             | Critique fixes             | —          | **Landed.** Kept for the reasoning it records.     |
+| [06](06-real-material.md)              | Yavuz's real material      | —          | **Landed.** A record written after the fact.       |
+| [07](07-performance.md)                | Performance                | —          | **Landed.** Kept for the reasoning it records.     |
+| [08](08-go-live.md)                    | Go live                    | —          | **Landed.** Records the hosting setup.             |
+| [09](09-phone-hero-touch-reveal.md)    | Phone hero touch reveal    | —          | **Landed.** Why the phone helmet is finger-driven. |
 
-All eight have landed. Their files stay because the **Reasoning** sections are
+All nine have landed. Their files stay because the **Reasoning** sections are
 the only record of why the scrub was built the way it was, why the scroll-spy
 highlights on an exact match only, why the image encodes, the lazy chunk and the
 `APAC` tab went the way they did, why the start line is solved by rotating
@@ -35,8 +36,9 @@ geometry rather than by adding a field, and what the design critique measured
 before 05 changed anything, and — in 06 — where every real number, photo and
 logo came from, and — in 07 — what was measured before anything was made
 faster, and why each change looks the same, and — in 08 — how the site is hosted
-and what the security review checked. A new workstream gets the next number,
-`09`, and the same shape.
+and what the security review checked, and — in 09 — why the phone hero shows
+his face at rest and how a finger tells a reveal from a scroll. A new
+workstream gets the next number, `10`, and the same shape.
 
 ## Why the reasoning sections are long
 

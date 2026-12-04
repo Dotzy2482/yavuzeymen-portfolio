@@ -84,18 +84,18 @@ the original's path, so a browser takes the AVIF, falls back to the WebP, and
 only fetches the original if it takes neither. The table lists the original
 and the AVIF, which is what a current browser actually downloads.
 
-| File                          | Dimensions  | Original | AVIF   | Used by                       | Note                                                                  |
-| ----------------------------- | ----------- | -------- | ------ | ----------------------------- | --------------------------------------------------------------------- |
-| `hero/portrait-cutout.png`    | 1323 × 1189 | 1.16 MB  | 75 KB  | Hero                          | Background removed. Must stay the same crop as `portrait-helmet.png`  |
-| `hero/portrait-helmet.png`    | 1323 × 1189 | 1.13 MB  | 78 KB  | Hero                          | The same frame with the helmet on — the layer the cursor reveals      |
-| `portraits/studio-seated.jpg` | 1682 × 2528 | 230 KB   | —      | About, reel card              | Upscaled with Gemini (Nov 2026) from the 1023 × 1537 original         |
-| `simtoreal/paddock.jpg`       | 1600 × 2000 | 230 KB   | —      | Sim to Real, reel card        | Yavuz in the TOSFED paddock, cut from pro shot `rv__9891`             |
-| `simtoreal/pit-pass.jpg`      | 1500 × 2000 | —        | —      | Sim to Real, reel card        | Full frame of phone photo `IMG_7297` (was a 1200 × 1600 crop)         |
-| `simtoreal/fiat-egea.jpg`     | 2400 × 1601 | 367 KB   | —      | Sim to Real                   | Pro shot `rv__0183`, re-exported at 2400 wide                         |
-| `simtoreal/fiat-race.jpg`     | 2400 × 1601 | 395 KB   | —      | Sim to Real, centre reel card | Pro action shot `rv__0653`; replaced a broadcast screenshot           |
-| `simtoreal/rig.jpg`           | 1600 × 2000 | 284 KB   | 136 KB | Sim to Real, Setup, reel card | Phone photo `IMG_7245`, the frame the old 433 × 545 rig.png came from |
-| `simtoreal/karting.jpg`       | 1600 × 2000 | 312 KB   | —      | Sim to Real                   | Phone photo `IMG_9751` (HEIC), fills the old empty slot               |
-| `partners/tch.png`            | 256 × 75    | 20 KB    | 6 KB   | Partners                      |                                                                       |
+| File                          | Dimensions  | Original | AVIF   | Used by                       | Note                                                                         |
+| ----------------------------- | ----------- | -------- | ------ | ----------------------------- | ---------------------------------------------------------------------------- |
+| `hero/portrait-cutout.png`    | 1323 × 1189 | 1.16 MB  | 75 KB  | Hero                          | Background removed. Must stay the same crop as `portrait-helmet.png`         |
+| `hero/portrait-helmet.png`    | 1323 × 1189 | 1.13 MB  | 78 KB  | Hero                          | The same frame with the helmet on — the layer the cursor or a finger reveals |
+| `portraits/studio-seated.jpg` | 1682 × 2528 | 230 KB   | —      | About, reel card              | Upscaled with Gemini (Nov 2026) from the 1023 × 1537 original                |
+| `simtoreal/paddock.jpg`       | 1600 × 2000 | 230 KB   | —      | Sim to Real, reel card        | Yavuz in the TOSFED paddock, cut from pro shot `rv__9891`                    |
+| `simtoreal/pit-pass.jpg`      | 1500 × 2000 | —        | —      | Sim to Real, reel card        | Full frame of phone photo `IMG_7297` (was a 1200 × 1600 crop)                |
+| `simtoreal/fiat-egea.jpg`     | 2400 × 1601 | 367 KB   | —      | Sim to Real                   | Pro shot `rv__0183`, re-exported at 2400 wide                                |
+| `simtoreal/fiat-race.jpg`     | 2400 × 1601 | 395 KB   | —      | Sim to Real, centre reel card | Pro action shot `rv__0653`; replaced a broadcast screenshot                  |
+| `simtoreal/rig.jpg`           | 1600 × 2000 | 284 KB   | 136 KB | Sim to Real, Setup, reel card | Phone photo `IMG_7245`, the frame the old 433 × 545 rig.png came from        |
+| `simtoreal/karting.jpg`       | 1600 × 2000 | 312 KB   | —      | Sim to Real                   | Phone photo `IMG_9751` (HEIC), fills the old empty slot                      |
+| `partners/tch.png`            | 256 × 75    | 20 KB    | 6 KB   | Partners                      |                                                                              |
 
 What a browser that takes AVIF downloads for the whole page went from 4.50 MB
 to 484 KB when the encodes landed in [03](plans/03-weight-and-wiring.md); the
