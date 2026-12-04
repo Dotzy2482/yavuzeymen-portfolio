@@ -162,7 +162,10 @@ export function MobileMenu({ open, onClose, activeId }: MobileMenuProps) {
             <MonoLabel size="sm" tracking="2xl" lang="en" className="mt-7">
               Follow on
             </MonoLabel>
-            <div className="flex gap-6">
+            {/* At 12px the four names need 345px in a row: below a 390px
+                screen, Kick ran off the right edge, out of sight and reach.
+                They wrap instead. */}
+            <div className="flex flex-wrap gap-x-6">
               <SocialLinks linkClassName="py-2.5 font-mono text-[12px] tracking-chip uppercase transition-colors hover:text-accent-primary" />
             </div>
           </div>

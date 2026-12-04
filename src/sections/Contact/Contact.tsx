@@ -151,7 +151,10 @@ function ContactBody({ progress }: { progress: MotionValue<number> | null }) {
       >
         {hasEmail ? profile.email : 'Business Enquiries'} →
       </Button>
-      <div className="mt-8 flex gap-6 md:mt-11 md:gap-9">
+      {/* Four names at 11px with their tracking need 330px in a row: on a
+          320px phone that is wider than the screen, and the whole page
+          scrolled sideways. There the row wraps instead, centred. */}
+      <div className="mt-8 flex flex-wrap justify-center gap-x-6 md:mt-11 md:gap-9">
         <SocialLinks linkClassName={SOCIAL_LINK_CLASSES} />
       </div>
 

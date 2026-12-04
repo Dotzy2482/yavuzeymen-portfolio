@@ -4,14 +4,19 @@
  *
  * Layers, bottom to top:
  *  1. base outline (dim) — also the element every measurement reads from,
- *  2. cyan progress, revealed by a growing dash,
- *  3. bright trail, a short dash pinned to the dot,
+ *  2. cyan progress, the stretch of outline driven so far,
+ *  3. bright trail, the last few units of it, ending on the dot,
  *  4. sector ticks where S2 and S3 begin, the start/finish tick, and the car
  *     marker.
  *
  * The sector ticks are the circuit's real timing lines (see `track.sectors`),
  * placed by string maths on the path, so they are on screen from the first
  * frame and never move: there is nothing for reduced motion to stop.
+ *
+ * The progress and the trail carry no `d` of their own: the lap loop writes
+ * each one the piece of the outline it covers, every frame (see
+ * `slicePolyline`). Rendered with the whole outline, they would show a full
+ * lap for the moment before the loop's first frame.
  *
  * The overlaid driver plate is HTML, positioned in panel pixels by the
  * animation loop — hence the tagged wrapper.
@@ -58,7 +63,6 @@ export function TrackMap({ path, sectors, trackName, driverName }: TrackMapProps
         />
         <path
           data-lap={LAP_NODE.progress}
-          d={path}
           fill="none"
           stroke="var(--accent-primary)"
           strokeWidth="5"
@@ -68,7 +72,6 @@ export function TrackMap({ path, sectors, trackName, driverName }: TrackMapProps
         />
         <path
           data-lap={LAP_NODE.trail}
-          d={path}
           fill="none"
           stroke="var(--track-trail)"
           strokeWidth="7"
