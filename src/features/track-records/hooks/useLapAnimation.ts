@@ -2,7 +2,7 @@
  * The lap animation itself: one rAF loop that advances the lap fraction and
  * writes every derived value straight to the DOM.
  *
- * Nothing here passes through React state. A lap touches the progress dash,
+ * Nothing here passes through React state. A lap touches the progress line,
  * the trail, the car dot, the chronometer, three sector bars and the driver
  * plate — re-rendering that tree sixty times a second is not an option.
  *
@@ -30,7 +30,7 @@ import { useRafLoop } from '@/hooks';
 
 import { formatLapTime, parseLapTime } from '../lib/formatLapTime';
 import { distanceAtTime, speedProfileFor } from '../lib/speedProfile';
-import { getProgressDash, getSectorFill, getTrailDash } from '../lib/svgPath';
+import { getSectorFill, polylineFor, slicePolyline } from '../lib/svgPath';
 import { usePathPoint } from './usePathPoint';
 import {
   LAP_DURATION_MS,
@@ -42,10 +42,15 @@ import {
 } from '../data/types';
 import type { PlaybackSpeed } from './usePlayback';
 
-/** Fraction of the panel width past which the driver plate flips to the left. */
+/**
+ * Fraction of the map's width past which the driver plate prefers the left of
+ * the dot. `startLine.ts` mirrors it to put the S/F label on the other side.
+ */
 const LABEL_FLIP_AT = 0.66;
 const LABEL_OFFSET_X = 12;
 const LABEL_OFFSET_Y = 13;
+/** Clear space the plate keeps from the panel's border, in pixels. */
+const LABEL_GUTTER = 4;
 
 /**
  * `data-lap` values the loop looks for. Components tag their nodes with these
@@ -72,6 +77,10 @@ interface LapNodes {
   label: HTMLElement | null;
   mapWrap: HTMLElement | null;
   sectors: (HTMLElement | null)[];
+}
+
+function setPath(path: SVGPathElement | null, d: string): void {
+  if (path && path.getAttribute('d') !== d) path.setAttribute('d', d);
 }
 
 function resolveNodes(root: HTMLElement): LapNodes | null {
@@ -131,6 +140,12 @@ export function useLapAnimation({
     // every frame of the lap.
     const panelWidth = n.mapWrap?.clientWidth ?? 0;
     const panelHeight = n.mapWrap?.clientHeight ?? 0;
+    // How far past the map the plate may reach: the panel's padding, which is
+    // inside its clip. And the plate's own width, which never changes.
+    const spill = n.mapWrap?.parentElement
+      ? Math.max(0, (n.mapWrap.parentElement.clientWidth - panelWidth) / 2 - LABEL_GUTTER)
+      : 0;
+    const labelWidth = n.label?.offsetWidth ?? 0;
 
     // A new circuit: reset to the start line and re-measure.
     if (lastPath.current !== track.path) {
@@ -162,16 +177,15 @@ export function useLapAnimation({
     const lapDistance = profile ? distanceAtTime(profile, progress) : progress;
     const distance = lapDistance * totalLength;
 
-    // Lap traced so far.
-    if (n.progressPath) {
-      n.progressPath.style.strokeDasharray = getProgressDash(distance, totalLength);
-    }
-
-    // Bright trail whose leading edge sits on the dot.
-    if (n.trailPath) {
-      const trail = getTrailDash(distance, totalLength, TRAIL_LENGTH);
-      n.trailPath.style.strokeDasharray = trail.dasharray;
-      n.trailPath.style.strokeDashoffset = String(trail.dashoffset);
+    // Lap traced so far, and the bright trail whose leading edge sits on the
+    // dot: each the stretch of outline it covers, cut out of the polyline (see
+    // slicePolyline for why not a dash). Written only when it changes, so a
+    // paused lap repaints nothing.
+    const line = polylineFor(track.path);
+    if (line) {
+      const along = lapDistance * line.total;
+      setPath(n.progressPath, slicePolyline(line, 0, along));
+      setPath(n.trailPath, slicePolyline(line, along - TRAIL_LENGTH, along));
     }
 
     const point = pointAt(n.basePath, distance);
@@ -191,8 +205,12 @@ export function useLapAnimation({
       }
     });
 
-    // Driver plate tracks the dot in panel pixels, flipping before it would
-    // run off the right edge. It never rotates and never leaves the panel.
+    // Driver plate tracks the dot in panel pixels. It never rotates and never
+    // leaves the panel. Past LABEL_FLIP_AT it prefers the dot's left; on either
+    // side, if it would run out of the panel there and fits on the other, it
+    // flips. A fixed fraction alone let it run off the right edge of a phone,
+    // where the plate is a third of the map's width — at 1440 it is a fifth.
+    // On the narrowest phones, where it fits neither side, it slides back in.
     if (n.label && n.mapWrap) {
       const width = panelWidth;
       const height = panelHeight;
@@ -201,12 +219,15 @@ export function useLapAnimation({
       const originY = (height - TRACK_VIEW_HEIGHT * scale) / 2;
       const x = originX + point.x * scale;
       const y = originY + point.y * scale;
-      const flip = x > width * LABEL_FLIP_AT;
+      const reach = LABEL_OFFSET_X + labelWidth;
+      const fitsRight = x + reach <= width + spill;
+      const fitsLeft = x - reach >= -spill;
+      const flip = x > width * LABEL_FLIP_AT ? fitsLeft || !fitsRight : fitsLeft && !fitsRight;
+      const left = flip ? x - reach : x + LABEL_OFFSET_X;
+      const inside = Math.min(Math.max(left, -spill), width + spill - labelWidth);
 
       n.label.style.flexDirection = flip ? 'row-reverse' : 'row';
-      n.label.style.transform = flip
-        ? `translate(${x - LABEL_OFFSET_X}px, ${y - LABEL_OFFSET_Y}px) translateX(-100%)`
-        : `translate(${x + LABEL_OFFSET_X}px, ${y - LABEL_OFFSET_Y}px)`;
+      n.label.style.transform = `translate(${inside}px, ${y - LABEL_OFFSET_Y}px)`;
     }
   }, active);
 }

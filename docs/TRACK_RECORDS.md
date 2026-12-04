@@ -240,8 +240,8 @@ simply hardcoded one global value, so that is what shipped.
         ▼
  useRafLoop  ──►  direct DOM writes         never React state
         │
-        ├─ progress path   stroke-dasharray = "distance total"
-        ├─ trail path      dasharray + dashoffset, pinned to the marker
+        ├─ progress path   d = slicePolyline(outline, 0, distance)
+        ├─ trail path      d = slicePolyline(outline, distance − 70, distance)
         ├─ car marker      transform="translate(x,y)"
         ├─ replay clock    textContent = formatLapTime(fraction × lapMs)
         ├─ sector bars ×3  style.width = fill% of distance, not time
@@ -255,7 +255,15 @@ path geometry gives an exact point for any distance along the curve, for free
 — and it kept working, untouched, when the handoff's sketches were replaced
 with real circuit geometry.
 
-**Why direct DOM writes.** One frame touches the progress dash, the trail, the
+**Why the progress and trail are cut, not dashed.** They used to be the whole
+outline each, revealed by `stroke-dasharray`. On an iPhone — Chrome too, since
+every iOS browser draws with WebKit — the Nordschleife, by far the longest
+outline, came out as three copies of the progress and its trail, each starting
+at a sector line (December 2026). No desktop engine reproduced it, desktop
+WebKit included. The outlines are plain polylines, so the loop now writes each
+path just the stretch it covers, and nothing is left to a dash.
+
+**Why direct DOM writes.** One frame touches the progress line, the trail, the
 marker transform, the chronometer text, three sector widths and the plate
 transform. Routing that through React state would re-render the subtree sixty
 times a second to change values React does not need to know about. The loop
@@ -382,9 +390,12 @@ Every label in the panel that carries meaning — the two timing labels,
 `S1`–`S3`, the length · corners line, the transport buttons — is at least 11px
 at both design widths. The OpenStreetMap credit is 10px: small print, but it
 must stay legible. The driver plate stays at 9–10px on purpose: it is
-decorative and `aria-hidden`, and at 390px its 9px plate already comes within
-1px of the panel's edge just before it flips — at 10px it would be clipped by
-9px. Enlarging it means moving `LABEL_FLIP_AT` in `useLapAnimation` with it.
+decorative and `aria-hidden`. It used to flip at a fixed fraction of the
+map's width alone, and on a phone it ran off the panel's right edge on its way
+to the Nordschleife's S3 (December 2026): there the plate is a third of the
+map's width. The loop now measures it and flips whenever its side would leave
+the panel, and on a 320px phone, where it fits neither side, slides it back
+inside — so its size can change without retuning `LABEL_FLIP_AT`.
 
 ## Real geometry: the OpenStreetMap pipeline
 
@@ -507,12 +518,13 @@ Re-run `--fetch` only to pick up OSM edits on purpose, and review the diff of
 ### Why the start line is not a field
 
 The obvious design is a `startFinishOffset` (0–1 along the path) applied in the
-loop. It does not survive contact with the progress fill: `stroke-dasharray`
-fills from the path's own origin, and no offset makes a dash start elsewhere. It
-would take two dashes for the wrapping case, a `getProgressDash` that returns a
-pair, rewritten unit tests, and the same offset threaded through the trail, the
-dot, the S/F tick and all three sector fills — a refactor of the module's most
-delicate code.
+loop. It did not survive contact with the progress fill, then a
+`stroke-dasharray`, which fills from the path's own origin: no offset makes a
+dash start elsewhere. It would have taken two dashes for the wrapping case,
+rewritten unit tests, and the same offset threaded through the trail, the dot,
+the S/F tick and all three sector fills — a refactor of the module's most
+delicate code. (The fill is a sliced polyline now, but the offset would still
+have to reach everything else.)
 
 So the generator **rotates the ring** until its first vertex is the start line.
 The runtime offset is then always zero, and `useLapAnimation`, `usePathPoint`

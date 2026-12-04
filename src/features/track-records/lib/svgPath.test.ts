@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   getPathLength,
   getPointAtDistance,
-  getProgressDash,
   getSectorFill,
-  getTrailDash,
+  polylineFor,
+  slicePolyline,
   wrapDistance,
   wrapProgress,
 } from './svgPath';
@@ -84,27 +84,47 @@ describe('getSectorFill', () => {
   });
 });
 
-describe('dash maths', () => {
-  it('reveals the lap up to the current distance', () => {
-    expect(getProgressDash(500, 2000)).toBe('500 2000');
+describe('slicing the outline', () => {
+  // A 100 × 100 square, driven clockwise from the top-left corner.
+  const square = polylineFor('M0 0L100 0L100 100L0 100Z');
+
+  it('reads a closed polyline, the closing side included', () => {
+    expect(square?.total).toBe(400);
+    expect(polylineFor('M0 0Z')).toBeNull();
+    expect(polylineFor('')).toBeNull();
   });
 
-  it('never emits a negative dash', () => {
-    expect(getProgressDash(-10, 2000)).toBe('0 2000');
+  it('draws nothing before the lap starts', () => {
+    expect(slicePolyline(square!, 0, 0)).toBe('');
+    expect(slicePolyline(square!, -70, 0)).toBe('');
   });
 
-  it('pins the trail so its leading edge sits on the dot', () => {
-    // Past the first TRAIL_LENGTH units the segment is fixed and the offset
-    // carries it forward with the dot.
-    const trail = getTrailDash(500, 2000, TRAIL_LENGTH);
-    expect(trail.dasharray).toBe(`${TRAIL_LENGTH} 2000`);
-    expect(trail.dashoffset).toBe(TRAIL_LENGTH - 500);
+  it('cuts the lap so far, through every corner it has passed', () => {
+    expect(slicePolyline(square!, 0, 150)).toBe('M0 0L100 0L100 50');
+    expect(slicePolyline(square!, 0, 400)).toBe('M0 0L100 0L100 100L0 100L0 0');
   });
 
-  it('grows the trail from zero at the start of the lap', () => {
-    const trail = getTrailDash(30, 2000, TRAIL_LENGTH);
-    expect(trail.dasharray).toBe('30 2000');
-    expect(trail.dashoffset).toBe(0);
+  it('cuts a trail that ends on the dot and grows from zero at the line', () => {
+    expect(slicePolyline(square!, 180 - TRAIL_LENGTH, 180)).toBe('M100 10L100 80');
+    expect(slicePolyline(square!, 30 - TRAIL_LENGTH, 30)).toBe('M0 0L30 0');
+    expect(slicePolyline(square!, 90, 130)).toBe('M90 0L100 0L100 30');
+  });
+
+  it('keeps every slice of every circuit a single subpath on the outline', () => {
+    for (const track of tracks) {
+      const line = polylineFor(track.path);
+      expect(line, track.name).not.toBeNull();
+      for (const fraction of [0.01, 0.3333, 0.5, 0.6667, 0.99, 1]) {
+        const d = slicePolyline(line!, 0, fraction * line!.total);
+        expect(d.match(/M/g), track.name).toHaveLength(1);
+        const numbers = d.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+        let length = 0;
+        for (let i = 2; i + 1 < numbers.length; i += 2) {
+          length += Math.hypot(numbers[i] - numbers[i - 2], numbers[i + 1] - numbers[i - 1]);
+        }
+        expect(length / line!.total, track.name).toBeCloseTo(fraction, 3);
+      }
+    }
   });
 });
 
