@@ -11,7 +11,7 @@ src/
     Nav/               Top bar, desktop side columns, the compact desktop bar
                        that takes over past the hero, the full-screen overlay
                        menu, and the scroll rail that replaces the scrollbar
-    Hero/              Portrait + helmet (cursor reveal) + headline + bar
+    Hero/              Portrait + helmet (cursor/finger reveal) + headline + bar
     About/ Career/ Achievements/ TrackRecords/ SimToReal/
     Content/ Setup/ Partners/ Contact/
   components/
@@ -227,11 +227,14 @@ is the harness.
 
 The hero's helmet reveal is worth one note. `useHelmetReveal` deliberately owns
 no `useRafLoop` of its own: it returns an `update(delta, amount)` that
-`HeroPortrait` calls from the loop it already runs, so the layer's transform and
-its mask are written on the same frame. `amount` is a function rather than a
-number, so a frame with the cursor off the page and the helmet shut reads no
-layout at all. Tuning lives in
-`sections/Hero/helmetReveal.ts`.
+`HeroPortrait` calls from the loop it already runs. `amount` is a function
+rather than a number, so a frame with no pointer on the page and the helmet
+shut reads no layout at all. Tuning lives in `sections/Hero/helmetReveal.ts`.
+The same circle follows a finger on touch screens: a touch on the portrait that
+moves sideways first, or is held still, drives it and holds the page still; one
+that moves vertically first is left to the browser and scrolls. Nothing else
+moves the helmet — no timer, no scroll — so at rest every screen shows his face
+([plan 09](plans/09-phone-hero-touch-reveal.md)).
 
 The reveal itself is two photographs of the same frame — Yavuz bare-headed, and
 the identical pose helmeted — stacked in the same box, with the top one masked

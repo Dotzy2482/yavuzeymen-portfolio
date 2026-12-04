@@ -12,21 +12,22 @@
  * a circle edge crossing the collar showed it as a seam. So the helmet layer
  * is also held to a fixed region that stops at the neck line (helmetRegion.ts).
  *
- * Two modes:
- * - `static` (desktop): the cursor drives the reveal. The helmet is invisible
- *   until the cursor comes near the head, then opens under it.
- * - `scroll` (mobile): no cursor. The helmet starts on and comes off by
- *   itself a beat after it is on screen, irising shut onto the head while the
- *   portrait pushes in a little underneath. Scrolling the hero away drives
- *   the same reveal, and whichever of the two is further along wins.
+ * At rest, on every screen, what shows is the bare-headed photo: a visitor who
+ * glances at the page and leaves has seen his face. The helmet opens under the
+ * cursor, or under a finger dragged sideways or held on the portrait
+ * (useHelmetReveal), and nothing else moves it — not a timer, not the scroll.
+ * The phone used to start helmeted, take it off by itself a beat later, and
+ * tie it to the scroll, so a reader who scrolled down and back watched it go,
+ * come back and go again. See docs/plans/09-phone-hero-touch-reveal.md.
  *
- * The mobile hero used to be pinned for 180vh and the reveal ran on that pin:
- * the page held still for most of a screen while the helmet came off, and on
- * a phone that read as the page being stuck. It now scrolls like any other
- * section from the first pixel.
+ * `mode` is layout only: where the portrait stands and how tall it is.
  *
- * On desktop the reveal damps to nothing by how far the stage has left the
- * viewport.
+ * The reveal follows the visitor's own pointer, so it runs under reduced motion
+ * too: nothing moves that the visitor did not move. (Windows' "Animation
+ * effects" switch sets the preference on plenty of machines, and there the
+ * helmet once simply never appeared.)
+ *
+ * It damps to nothing by how far the stage has left the viewport.
  *
  * IMPORTANT: horizontal centring lives entirely in the inline `transform`.
  * Tailwind's `-translate-x-1/2` compiles to the standalone `translate` CSS
@@ -37,11 +38,10 @@
  */
 
 import { useRef, type CSSProperties } from 'react';
-import type { MotionValue } from 'motion/react';
 
 import { cn } from '@/lib/cn';
 import { Picture } from '@/components/ui';
-import { useRafLoop, usePrefersReducedMotion } from '@/hooks';
+import { useRafLoop } from '@/hooks';
 
 import { FACE_PHOTO, HELMET_PHOTO, HELMET_REVEAL, PORTRAIT_H, PORTRAIT_W } from './helmetReveal';
 import { HELMET_REGION_MASK } from './helmetRegion';
@@ -67,77 +67,37 @@ function clamp01(value: number): number {
   return value < 0 ? 0 : value > 1 ? 1 : value;
 }
 
-/** Ease in and out, for the helmet coming off by itself. */
-function easeInOut(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-}
-
 export interface HeroPortraitProps {
-  mode: 'static' | 'scroll';
-  /** How far the hero has scrolled away (0–1) — required in scroll mode. */
-  progress?: MotionValue<number>;
+  /** Where the portrait stands: centred under the headline, or on the foot. */
+  mode: 'desktop' | 'phone';
   /** The stage element, for coordinate space. */
   stageRef: React.RefObject<HTMLDivElement | null>;
   /** Whether the stage is on screen; the loop stops while it is not. */
   visible: boolean;
 }
 
-export function HeroPortrait({ mode, progress, stageRef, visible }: HeroPortraitProps) {
+export function HeroPortrait({ mode, stageRef, visible }: HeroPortraitProps) {
   const faceRef = useRef<HTMLImageElement>(null);
   const helmetRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
-  // Time the helmet has been on screen, ms: the clock for it coming off by
-  // itself. It only runs once the helmet photo has loaded, so a slow
-  // connection never shows the face first and the helmet popping on after.
-  const helmetShown = useRef(0);
 
-  // The desktop reveal follows the visitor's own pointer, so it runs under
-  // reduced motion too: nothing moves that the visitor did not move. (Windows'
-  // "Animation effects" switch sets the preference on plenty of machines, and
-  // there the helmet simply never appeared.) The phone's reveal plays by
-  // itself, so it stays off there and the face shows from the start.
-  const revealOn = mode === 'static' || !prefersReducedMotion;
-  const reveal = useHelmetReveal({
-    targetRef: helmetRef,
-    mode: mode === 'scroll' ? 'scrub' : 'pointer',
-    active: revealOn,
-  });
+  const reveal = useHelmetReveal({ targetRef: helmetRef, touchRef: faceRef });
 
   // Only while the stage is on screen: off it there is nothing to draw, and
   // the loop's layout reads were a forced style recalculation on every frame
   // of every other section.
   useRafLoop((delta) => {
-    const face = faceRef.current;
-    const helmet = helmetRef.current;
     const stage = stageRef.current;
-    if (!face || !helmet || !stage) return;
-
-    if (mode === 'scroll') {
-      const helmetPhoto = helmet.querySelector('img');
-      if (helmetPhoto?.complete) helmetShown.current += delta;
-      const { autoDelay, autoDuration, scrubEnd } = HELMET_REVEAL;
-      const byTime = easeInOut(clamp01((helmetShown.current - autoDelay) / autoDuration));
-      const byScroll = clamp01((progress?.get() ?? 0) / scrubEnd);
-      const off = Math.max(byTime, byScroll);
-      // Both layers take the same transform, or the bodies stop lining up and
-      // the circle shows a seam instead of a helmet.
-      const transform = `${CENTRED} scale(${1 + off * 0.05})`;
-      face.style.transform = transform;
-      helmet.style.transform = transform;
-      reveal(delta, () => 1 - off);
-    } else {
-      // Read lazily: with the cursor away from the hero and the helmet shut,
-      // the reveal never asks, and the frame reads no layout at all.
-      reveal(delta, () => {
-        const rect = stage.getBoundingClientRect();
-        return clamp01(1 + rect.top / (rect.height * HELMET_REVEAL.fadeViewport));
-      });
-    }
-  }, revealOn && visible);
+    if (!stage) return;
+    // Read lazily: with no pointer on the hero and the helmet shut, the reveal
+    // never asks, and the frame reads no layout at all.
+    reveal(delta, () => {
+      const rect = stage.getBoundingClientRect();
+      return clamp01(1 + rect.top / (rect.height * HELMET_REVEAL.fadeViewport));
+    });
+  }, visible);
 
   /**
-   * Both layers, so they cannot drift apart. `origin-[50%_20%]` puts the
-   * scroll-scrub's scale centre on the head rather than the middle of the body.
+   * Both layers, so they cannot drift apart.
    *
    * `max-w-none` overrides Tailwind's preflight `img { max-width: 100% }`.
    * Below `md` the portrait is deliberately wider than the viewport — the
@@ -146,7 +106,7 @@ export function HeroPortrait({ mode, progress, stageRef, visible }: HeroPortrait
    * while keeping its height, which does not crop it: it squashes it, by 24% at
    * 390px wide.
    *
-   * A portrait-orientation tablet is `static` too, but 106vh of photo there is
+   * A portrait-orientation tablet is `desktop` too, but 106vh of photo there is
    * wider than the screen and puts his forehead under the headline. There the
    * photo stands on the bottom edge instead, as on a phone, and is as tall as
    * the room under the headline allows: the headline starts at
@@ -154,34 +114,44 @@ export function HeroPortrait({ mode, progress, stageRef, visible }: HeroPortrait
    * `91vh - 90px` leaves the crown about 24px clear of it.
    */
   const layer = cn(
-    'absolute left-1/2 w-auto max-w-none origin-[50%_20%]',
-    mode === 'scroll'
+    'absolute left-1/2 w-auto max-w-none',
+    mode === 'phone'
       ? 'bottom-0 h-[min(78svh,118vw)]'
       : 'top-[55px] h-[106vh] portrait:top-auto portrait:bottom-0 portrait:h-[calc(91vh_-_90px)]',
   );
 
   return (
     <div className="absolute inset-0">
+      {/*
+        The bare-headed photo, and the surface a finger drives the reveal
+        from. `touch-pan-y` tells the browser up front that it never pans
+        sideways here, so a sideways drag is the reveal's from its first
+        pixel. A held finger on an image is iOS's "Save image" sheet and a
+        text-selection handle, hence no callout, no selection and no drag.
+      */}
       <Picture
         ref={faceRef}
         src={FACE_PHOTO}
         alt="Yavuz Eymen"
         width={PORTRAIT_W}
         height={PORTRAIT_H}
+        draggable={false}
         style={{ transform: CENTRED }}
-        className={cn(layer, 'z-[1]')}
+        className={cn(
+          layer,
+          'z-[1] touch-pan-y touch-pinch-zoom select-none [-webkit-touch-callout:none]',
+        )}
       />
 
       {/*
         The helmet. Decorative — it is the same person in the same pose, so it
-        adds nothing to the accessibility tree — and it renders shut, which is
-        what makes reduced motion free: with no loop running nothing is ever
-        written, and what stays on screen is the bare-headed portrait.
+        adds nothing to the accessibility tree — and it renders shut, so what
+        is on screen before any script has run is the bare-headed portrait.
 
         Two masks, one per element, and a pixel shows only where both let it
-        through. The wrapper is the layer the loop drives — transform, opacity
-        and the cursor circle, rewritten every frame. The photo inside carries
-        the helmet region, which stops the reveal at the neck line and never
+        through. The wrapper is the layer the loop drives — opacity and the
+        pointer circle, rewritten every frame. The photo inside carries the
+        helmet region, which stops the reveal at the neck line and never
         changes. Nesting them rather than listing both on one element means the
         per-frame write only ever carries the circle; the region is set once,
         at render. The wrapper takes the photos' aspect ratio, so it is the

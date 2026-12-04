@@ -13,18 +13,19 @@
  * background, and there the portrait is centred, clear of both. A phone keeps
  * the halo on the team card, which does sit over the portrait's arms.
  *
- * Desktop: a plain 100vh stage, with the helmet revealed under the cursor.
- * Mobile: a plain 100vh stage too.
+ * One plain 100vh stage on every screen. The helmet is revealed under the
+ * cursor, or under a finger on the portrait; at rest it is off and his face
+ * shows (see HeroPortrait).
  *
  * "100vh" is `svh` throughout the phone layout, and the section is `h-svh` on
  * every screen. Chrome on Android and Safari on iOS measure `vh` as if their
  * address bar were hidden, so on first load the bottom of a 100vh hero (the
  * Kick / Scroll bar, and the team card above it) sat under the browser's own
  * bar. `svh` is the height with the bars showing. On a desktop the two are
- * the same, so the `md:` sizes keep `vh`. The helmet starts on and comes off by
- * itself, or as the reader scrolls, whichever comes first. It used to be a
- * pinned 180vh wrapper that held the page still while the helmet came off,
- * which on a phone read as the page being stuck.
+ * the same, so the `md:` sizes keep `vh`. The phone hero used to be a pinned
+ * 180vh wrapper that held the page still while the helmet came off, which read
+ * as the page being stuck; then a scroll-driven reveal, which read as a bug
+ * when the reader scrolled back. Scroll no longer touches the helmet at all.
  *
  * ## The mobile headline block
  *
@@ -69,8 +70,7 @@
  * mobile term, the 13.06em belongs to the copy in data/profile.ts.
  */
 
-import { Fragment, useRef } from 'react';
-import { useScroll, type MotionValue } from 'motion/react';
+import { Fragment } from 'react';
 
 import { cn } from '@/lib/cn';
 import { BREAKPOINTS } from '@/lib/constants';
@@ -83,12 +83,7 @@ import { HeroAmbient } from './HeroAmbient';
 import { HeroBar } from './HeroBar';
 import { HeroPortrait } from './HeroPortrait';
 
-interface HeroStageProps {
-  /** How far the hero has scrolled away (0–1); null on desktop. */
-  progress: MotionValue<number> | null;
-}
-
-function HeroStage({ progress }: HeroStageProps) {
+function HeroStage() {
   // Whether any of the stage is on screen. Everything in the hero that runs
   // per frame on the main thread — the helmet loop, the runners — stops while
   // it is not; before, it ran under every other section of the page. The
@@ -109,12 +104,7 @@ function HeroStage({ progress }: HeroStageProps) {
     <div ref={stageRef} className="bg-bg relative h-full overflow-hidden">
       <HeroAmbient mobile={!isDesktop} visible={onScreen} />
 
-      <HeroPortrait
-        mode={isDesktop ? 'static' : 'scroll'}
-        progress={progress ?? undefined}
-        stageRef={stageRef}
-        visible={onScreen}
-      />
+      <HeroPortrait mode={isDesktop ? 'desktop' : 'phone'} stageRef={stageRef} visible={onScreen} />
 
       {/* Headline — in front of the portrait, behind the helmet. On mobile the
           role line rides under it; see the note at the top of the file. */}
@@ -188,30 +178,9 @@ function HeroStage({ progress }: HeroStageProps) {
 }
 
 export function Hero({ id = 'hero', className }: SectionProps) {
-  const isDesktop = useMediaQuery(BREAKPOINTS.md);
-
-  if (isDesktop) {
-    return (
-      <section id={id} className={cn('relative h-svh', className)}>
-        <HeroStage progress={null} />
-      </section>
-    );
-  }
-  return <MobileHero id={id} className={className} />;
-}
-
-/**
- * The phone hero: the same 100vh stage, with the share of it scrolled away
- * handed to the portrait so scrolling can take the helmet off too. Split out
- * so `useScroll` is only ever called below `md`.
- */
-function MobileHero({ id, className }: { id: string; className?: string }) {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-
   return (
-    <section ref={ref} id={id} className={cn('relative h-svh', className)}>
-      <HeroStage progress={scrollYProgress} />
+    <section id={id} className={cn('relative h-svh', className)}>
+      <HeroStage />
     </section>
   );
 }

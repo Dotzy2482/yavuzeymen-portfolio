@@ -5,8 +5,8 @@
  * The hero stacks two photographs of the same frame: Yavuz bare-headed, and the
  * identical pose with the helmet on. They were shot to the same 1323×1189 box,
  * so the top layer needs no fitting at all — only masks. Bringing the cursor
- * near the head opens a soft-edged circle in one of them and the helmet shows
- * through inside it.
+ * near the head — or, on a touch screen, a finger — opens a soft-edged circle
+ * in one of them and the helmet shows through inside it.
  *
  * The bodies line up closely but not exactly: the collar and neck differ by a
  * few pixels, enough to show as a seam wherever the circle's edge crossed them.
@@ -77,34 +77,21 @@ export const HELMET_REVEAL = {
   openTau: 130,
 
   /**
-   * Below `md` there is no cursor. The circle starts wide enough to hold the
-   * whole helmet (which reads as the helmet simply being on) and irises shut
-   * onto the head by itself, `autoDelay` ms after the helmet photo is on
-   * screen, over `autoDuration` ms. Scrolling closes it too, and whichever is
-   * further along wins, so a reader who scrolls straight away still sees it
-   * come off. `scrubRadius` is that starting radius, again in rendered
-   * heights.
+   * A finger on the portrait (any width; it is the only pointer a phone has).
+   * The page must still scroll when a swipe starts on the portrait, so each
+   * touch is decided on its first real movement — see docs/plans/09.
    *
-   * Only the helmet can ever show — the region in `helmetRegion.ts` stops the
-   * layer at the neck line whatever the circle's size — so the circle's edge
-   * is only seen where it crosses the helmet, and this radius sets when in the
-   * scroll the iris starts to close rather than what it uncovers.
+   * - `holdMs`: a finger held this long without moving opens the reveal.
+   * - `slop`: px the finger may wander before its direction decides the
+   *   gesture — mostly vertical scrolls the page, mostly sideways reveals.
+   * - `lift`: how far above the fingertip the circle sits, in rendered
+   *   portrait heights, so the finger does not cover what it uncovers.
    */
-  scrubRadius: 1,
-  /**
-   * Share of the hero scrolled away at which the helmet has fully dissolved.
-   * 0.3 of a phone screen is about 250px: the head is still well below the
-   * top bar there, so the reveal is seen rather than scrolled past.
-   */
-  scrubEnd: 0.3,
-  /** How long the helmet stays on before it comes off by itself, ms. */
-  autoDelay: 1100,
-  /** How long it takes to come off, ms. */
-  autoDuration: 1300,
+  touch: { holdMs: 250, slop: 8, lift: 0.08 },
 
   /**
    * Fraction of the stage that may scroll off the top before the reveal is
-   * gone. Desktop only.
+   * gone.
    */
   fadeViewport: 0.5,
 } as const;

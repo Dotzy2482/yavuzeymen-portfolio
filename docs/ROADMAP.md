@@ -31,8 +31,9 @@
   past the hero since 05).
 - Hero: ambient background, portrait, headline, info cards, sponsor marquee (later a still bar),
   CTA. Two photos of the same frame are stacked — bare-headed and helmeted —
-  and a soft-edged circle reveals the helmeted one under the cursor; below `md`
-  the pinned scroll irises it shut instead. Since 05 the reveal stops at the
+  and a soft-edged circle reveals the helmeted one under the cursor, or under a
+  finger on a touch screen (since 09; before it, phones started helmeted and
+  the helmet came off by itself and with the scroll). Since 05 the reveal stops at the
   neck, where the two bodies do not quite line up. (The fitted helmet cut-out and its
   wireframe scan band this replaced are gone.)
 - About, Career (scroll-filled timeline), Achievements, Sim to Real (a photo
@@ -246,9 +247,16 @@
 - The footer's `Gizlilik` opens a short privacy note; `Şartlar` was dropped.
 - Registered in Google Search Console, sitemap submitted.
 
+**Phone hero touch reveal** — [workstream 09](plans/09-phone-hero-touch-reveal.md)
+
+- On a phone the hero shows his face at first paint and stays that way; the
+  timed helmet reveal and the scroll-driven one are gone.
+- A finger dragged sideways or held on the portrait opens the helmet under
+  it, as the cursor does on desktop; a vertical swipe still scrolls the page.
+
 ## Planned work
 
-None. All eight workstreams in [plans/](plans/) have landed; their files stay for
+None. All nine workstreams in [plans/](plans/) have landed; their files stay for
 the reasoning they record. What is left is either blocked on material or a
 decision from Yavuz (below), or deliberately unscheduled.
 
